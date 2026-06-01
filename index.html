@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מפצחים את 173</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Assistant -->
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Canvas Confetti for Victory Balloons -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Assistant', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#0e1117',
+                        darkCard: '#1f2937',
+                        accentBlue: '#3b82f6',
+                        accentHover: '#2563eb',
+                        glowColor: 'rgba(59, 130, 246, 0.3)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0e1117;
+            font-family: 'Assistant', sans-serif;
+            color: #ffffff;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0e1117;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+        /* Glowing borders for gamers theme */
+        .glowing-border {
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+        }
+        /* Radio button customized styles */
+        .custom-radio:checked + label {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 md:p-6 pb-12">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-2xl bg-gray-900 rounded-2xl shadow-2xl overflow-hidden glowing-border p-6 md:p-8">
+        
+        <!-- Header / Logo -->
+        <div class="flex flex-col items-center mb-6 text-center">
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 mb-2">
+                🎮 מפצחים את 173 🎯
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base">אתגר ההכנה המושלם שלכם - פצחו את כל המשימות במהירות המרבית!</p>
+        </div>
+
+        <!-- Dashboard: Stats & Progress -->
+        <div class="grid grid-cols-2 gap-4 mb-6 bg-gray-800 p-4 rounded-xl border border-blue-500/30">
+            <div class="text-center flex flex-col justify-center items-center">
+                <span class="text-gray-400 text-xs md:text-sm flex items-center gap-1">
+                    <i data-lucide="timer" class="w-4 h-4 text-blue-400"></i> זמן שעבר
+                </span>
+                <span id="timer-display" class="text-lg md:text-xl font-bold text-white tracking-widest">00:00</span>
+            </div>
+            <div class="text-center border-r border-gray-700 flex flex-col justify-center items-center">
+                <span class="text-gray-400 text-xs md:text-sm flex items-center gap-1">
+                    <i data-lucide="trophy" class="w-4 h-4 text-yellow-400"></i> ניקוד כולל
+                </span>
+                <span id="score-display" class="text-lg md:text-xl font-bold text-yellow-400">0</span>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-8">
+            <div class="flex justify-between text-xs text-gray-400 mb-1">
+                <span>התקדמות המשימות</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="w-full bg-gray-800 rounded-full h-3 overflow-hidden p-[2px] border border-gray-700">
+                <div id="progress-bar-fill" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- VIEW 1: Main Menu (Topic Selection) -->
+        <div id="menu-view" class="space-y-4">
+            <h2 class="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="compass" class="text-blue-500"></i> בחרו נושא למשימה:
+            </h2>
+            <div id="topics-list" class="space-y-3">
+                <!-- Dynamically generated via JS -->
+            </div>
+        </div>
+
+        <!-- VIEW 2: Active Task View -->
+        <div id="task-view" class="hidden">
+            <!-- Back button -->
+            <button onclick="backToMenu()" class="mb-5 flex items-center gap-2 text-gray-400 hover:text-white transition duration-200 text-sm bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-lg border border-gray-700">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i> חזרה לתפריט הראשי
+            </button>
+
+            <!-- Topic Title -->
+            <h2 id="task-title" class="text-2xl font-bold text-blue-400 mb-4"></h2>
+            
+            <!-- Description / Story -->
+            <div id="task-story" class="bg-gray-800/50 p-4 rounded-xl border border-gray-700/50 mb-6 text-gray-200 text-sm md:text-base leading-relaxed"></div>
+
+            <!-- Visualization / Graphic Area (Table/Chart etc) -->
+            <div id="task-visualization" class="mb-6"></div>
+
+            <!-- Form/Input Section -->
+            <div class="bg-gray-800 p-5 rounded-xl border border-gray-700">
+                <div id="question-header" class="text-base md:text-lg font-bold mb-4 text-white"></div>
+                <div id="question-sub-info" class="text-xs text-blue-400 mb-3 hidden"></div>
+
+                <div id="answer-input-container" class="space-y-4">
+                    <!-- Dynamically loaded inputs -->
+                </div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-box" class="hidden mt-4 p-3 rounded-lg text-sm transition-all duration-300"></div>
+
+                <!-- Action Button -->
+                <button id="action-button" onclick="checkAnswer()" class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-300 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 flex items-center justify-center gap-2">
+                    <span>בדיקת תשובה</span>
+                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 3: Victory View -->
+        <div id="victory-view" class="hidden text-center space-y-6 py-8">
+            <div class="inline-flex p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-full animate-bounce mb-2">
+                <i data-lucide="award" class="w-16 h-16 text-yellow-400"></i>
+            </div>
+            <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-300">
+                🏆 אלופים! סיימתם את כל ההכנה!
+            </h2>
+            <p class="text-gray-300 text-base md:text-lg max-w-md mx-auto">
+                השלמתם את כל 5 הנושאים בהצלחה מרובה. הציון שלכם מושלם והפיצוח הושלם בהצלחה!
+            </p>
+            <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 max-w-sm mx-auto space-y-3">
+                <div class="flex justify-between items-center text-sm border-b border-gray-700 pb-2">
+                    <span class="text-gray-400">הזמן הכולל שלכם:</span>
+                    <span id="final-time" class="font-bold text-white">00:00</span>
+                </div>
+                <div class="flex justify-between items-center text-sm pt-1">
+                    <span class="text-gray-400">הניקוד הסופי:</span>
+                    <span id="final-score" class="font-bold text-yellow-400">100 נקודות</span>
+                </div>
+            </div>
+            <button onclick="resetGame()" class="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold rounded-xl transition duration-300 shadow-lg shadow-emerald-500/20">
+                התחלה מחדש 🔄
+            </button>
+        </div>
+
+    </div>
+
+    <!-- JS Logic & Database -->
+    <script>
+        // Game State
+        let state = {
+            score: 0,
+            completed: [],
+            currentTopic: null,
+            subStep: 0,
+            startTime: Date.now(),
+            timerInterval: null
+        };
+
+        // Topics & Questions Definition
+        const topics = [
+            {
+                id: "stat",
+                title: "סטטיסטיקה (מבחן ריצה)",
+                icon: "📊",
+                story: "<strong>סיפור:</strong> לפניכם דיאגרמת עמודות המציגה את התפלגות הציונים של תלמידי כיתה י' במבחן ריצה ל-2000 מטר.",
+                steps: [
+                    {
+                        question: "א. כמה תלמידים נבחנו בסך הכל (N)?",
+                        hint: "רמז: קיראו את גובה העמודה עבור כל ציון וחברו את כמות התלמידים (4 + 6 + 10 + 8 + 4).",
+                        inputType: "number",
+                        validate: (val) => Number(val) === 32
+                    },
+                    {
+                        question: "ב. מהו ממוצע הציונים המדויק?",
+                        subInfo: "דייקו שתי ספרות אחרי הנקודה (לדוגמה: אם יצא 84.166, רשמו 84.17)",
+                        hint: "רמז: הכפילו כל ציון בשכיחותו (כמות התלמידים שקיבלו אותו), חברו את כל המכפלות וחלקו ב-32.",
+                        inputType: "number",
+                        stepAttr: "0.01",
+                        placeholder: "למשל: 65.40",
+                        validate: (val) => {
+                            const num = parseFloat(val);
+                            return num >= 70.62 && num <= 70.63;
+                        }
+                    },
+                    {
+                        question: "ג. מהו חציון הציונים של הנבחנים?",
+                        hint: "רמז: מתוך 32 תלמידים, החציון הוא ממוצע הציונים של התלמיד ה-16 והתלמיד ה-17 (כאשר מסדרים את הציונים מהקטן לגדול). בדקו באילו ציונים מדובר.",
+                        inputType: "number",
+                        placeholder: "הקלידו את הציון החציוני...",
+                        validate: (val) => Number(val) === 70
+                    },
+                    {
+                        question: "ד. כמה אחוזים מהמשתתפים בתחרות קיבלו ציון מעל החציון?",
+                        subInfo: "רמז: עליכם להשתמש בחציון שמצאתם בסעיף הקודם (70).",
+                        hint: "רמז: הציונים שמעל החציון (70) הם 80 ו-90. ספרו כמה תלמידים קיבלו ציונים אלו (8 + 4 = 12 תלמידים) וחשבו איזה אחוז הם מהווים מתוך 32.",
+                        inputType: "number",
+                        stepAttr: "0.1",
+                        placeholder: "הקלידו אחוז (מספר בלבד)...",
+                        validate: (val) => parseFloat(val) === 37.5
+                    },
+                    {
+                        question: "ה. הצטרפו שני תלמידים: אחד קיבל 100 ואחד קיבל 50.",
+                        subInfo: "חשבו במחברת את הממוצע החדש. האם הממוצע החדש יגדל או יקטן ביחס לממוצע הקודם?",
+                        hint: "חשבו את הממוצע החדש: סכום הציונים החדש (2260 + 100 + 50 = 2410) חלקי מספר התלמידים החדש (34). השוו אותו לממוצע המקורי (70.62).",
+                        inputType: "radio",
+                        options: ["הממוצע יגדל", "הממוצע יקטן", "הממוצע לא ישתנה"],
+                        validate: (val) => val === "הממוצע יגדל",
+                        isFinal: true
+                    }
+                ],
+                renderVisual: (container) => {
+                    container.innerHTML = `
+                        <div class="mb-4">
+                            <canvas id="stat-chart" class="w-full h-64 bg-gray-800/80 p-3 rounded-xl border border-gray-700"></canvas>
+                        </div>
+                    `;
+                    // Generate Chart.js with clean gamer dark style
+                    setTimeout(() => {
+                        const ctx = document.getElementById('stat-chart').getContext('2d');
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: ['50', '60', '70', '80', '90'],
+                                datasets: [{
+                                    label: 'מספר תלמידים (שכיחות)',
+                                    data: [4, 6, 10, 8, 4],
+                                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                                    borderColor: 'rgba(59, 130, 246, 1)',
+                                    borderWidth: 1.5,
+                                    borderRadius: 5
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { display: false }
+                                },
+                                scales: {
+                                    y: {
+                                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                        ticks: { color: '#9ca3af', stepSize: 2 }
+                                    },
+                                    x: {
+                                        grid: { display: false },
+                                        ticks: { color: '#9ca3af' },
+                                        title: { display: true, text: 'ציון במבחן ריצה', color: '#9ca3af', font: { family: 'Assistant' } }
+                                    }
+                                }
+                            }
+                        });
+                    }, 50);
+                }
+            },
+            {
+                id: "prob",
+                title: "הסתברות (דוכן גלידה)",
+                icon: "🎲",
+                story: "<strong>סיפור:</strong> בדוכן גלידה מרכיבים מנה על ידי בחירת טעם (<strong>ו</strong>-וניל, <strong>ש</strong>-שוקולד, <strong>ת</strong>-תות, <strong>ר</strong>-ריבת חלב) ותוספת (<strong>ס</strong>-סוכריות, <strong>א</strong>-אגוזים, <strong>ד</strong>-דובדבן, <strong>ק</strong>-קצפת). הטבלה מציגה את מרחב המדגם:",
+                steps: [
+                    {
+                        question: "א. כמה שילובים שונים (מנות) יש בסך הכל?",
+                        hint: "רמז: יש 4 סוגי טעמים ו-4 סוגי תוספות (טבלה של 4 שורות על 4 עמודות).",
+                        inputType: "number",
+                        validate: (val) => Number(val) === 16
+                    },
+                    {
+                        question: "ב. מה ההסתברות לקבל מנה שבה האות הראשונה היא 'ו' (וניל)?",
+                        hint: "רמז: ספרו כמה פעמים 'ו' מופיעה כטעם ראשון במרחב המדגם (כל השורה הראשונה היא וניל).",
+                        inputType: "select",
+                        options: ["", "1/16", "4/16", "8/16"],
+                        validate: (val) => val === "4/16"
+                    },
+                    {
+                        question: "ג. מה ההסתברות לקבל מנה שכוללת תוספת 'ס' (סוכריות) או תוספת 'א' (אגוזים)?",
+                        hint: "רמז: אלו הן שתי העמודות הראשונות יחד (עמודת ס ועמודת א). ספרו את השילובים בהן.",
+                        inputType: "select",
+                        options: ["", "4/16", "8/16", "2/16"],
+                        validate: (val) => val === "8/16"
+                    },
+                    {
+                        question: "ד. מה ההסתברות לקבל גלידת תות עם אגוזים?",
+                        subInfo: "רשמו את התשובה כשבר פשוט במבנה של מונה ומכנה (עם לוכסן /). לדוגמה: 3/16",
+                        hint: "רמז: חפשו בטבלה את המשבצת המייצגת את הטעם 'ת' (תות) עם התוספת 'א' (אגוזים). מדובר בשילוב בודד אחד (ת,א) מתוך 16 השילובים האפשריים.",
+                        inputType: "text",
+                        placeholder: "למשל: 3/16",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '');
+                            if (clean === "1/16") {
+                                return { success: true };
+                            }
+                            if (clean === "0.0625" || clean === "6.25%" || clean === "6.25") {
+                                return { success: false, feedback: "הערך המספרי נכון! אך אנא רשמו את התשובה במבנה של שבר פשוט (מונה ומכנה עם /), למשל: 1/16." };
+                            }
+                            return { success: false };
+                        },
+                        isFinal: true
+                    }
+                ],
+                renderVisual: (container) => {
+                    container.innerHTML = `
+                        <div class="overflow-x-auto rounded-xl border border-gray-700">
+                            <table class="w-full text-center border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-gray-800 text-blue-400 font-bold">
+                                        <th class="p-2 border-b border-gray-700">טעם / תוספת</th>
+                                        <th class="p-2 border-b border-gray-700">ס (סוכריות)</th>
+                                        <th class="p-2 border-b border-gray-700">א (אגוזים)</th>
+                                        <th class="p-2 border-b border-gray-700">ד (דובדבן)</th>
+                                        <th class="p-2 border-b border-gray-700">ק (קצפת)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="bg-gray-900 text-gray-200 border-b border-gray-800">
+                                        <td class="p-2 font-bold text-blue-400 bg-gray-800 border-l border-gray-700">ו (וניל)</td>
+                                        <td class="p-2 border-l border-gray-800">(ו,ס)</td>
+                                        <td class="p-2 border-l border-gray-800">(ו,א)</td>
+                                        <td class="p-2 border-l border-gray-800">(ו,ד)</td>
+                                        <td class="p-2">(ו,ק)</td>
+                                    </tr>
+                                    <tr class="bg-gray-900 text-gray-200 border-b border-gray-800">
+                                        <td class="p-2 font-bold text-blue-400 bg-gray-800 border-l border-gray-700">ש (שוקולד)</td>
+                                        <td class="p-2 border-l border-gray-800">(ש,ס)</td>
+                                        <td class="p-2 border-l border-gray-800">(ש,א)</td>
+                                        <td class="p-2 border-l border-gray-800">(ש,ד)</td>
+                                        <td class="p-2">(ש,ק)</td>
+                                    </tr>
+                                    <tr class="bg-gray-900 text-gray-200 border-b border-gray-800">
+                                        <td class="p-2 font-bold text-blue-400 bg-gray-800 border-l border-gray-700">ת (תות)</td>
+                                        <td class="p-2 border-l border-gray-800">(ת,ס)</td>
+                                        <td class="p-2 border-l border-gray-800">(ת,א)</td>
+                                        <td class="p-2 border-l border-gray-800">(ת,ד)</td>
+                                        <td class="p-2">(ת,ק)</td>
+                                    </tr>
+                                    <tr class="bg-gray-900 text-gray-200">
+                                        <td class="p-2 font-bold text-blue-400 bg-gray-800 border-l border-gray-700">ר (ריבת חלב)</td>
+                                        <td class="p-2 border-l border-gray-800">(ר,ס)</td>
+                                        <td class="p-2 border-l border-gray-800">(ר,א)</td>
+                                        <td class="p-2 border-l border-gray-800">(ר,ד)</td>
+                                        <td class="p-2">(ר,ק)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+            },
+            {
+                id: "geo",
+                title: "גיאומטריה (מפרש סירה)",
+                icon: "📐",
+                story: "<strong>סיפור:</strong> נגר בונה מפרש לסירה בצורת משולש ישר זווית. אורך ניצב אחד הוא 9 מ' ושטח המפרש כולו הוא 54 מ\"ר.",
+                steps: [
+                    {
+                        question: "א. מצאו את אורך הניצב השני של המפרש (כתבו כולל יחידות מידה):",
+                        subInfo: "שימו לב: הקפידו לכתוב את יחידת המידה המתאימה (מ' עבור מטרים).",
+                        hint: "רמז: שטח משולש ישר זווית הוא (ניצב כפול ניצב) חלקי 2. כלומר: (9 כפול X) חלקי 2 שווה ל-54.",
+                        inputType: "text",
+                        placeholder: "למשל: 8 מ'",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '');
+                            if (clean === "12מ" || clean === "12מ'" || clean === "12מטר" || clean === "12מטרים") {
+                                return { success: true };
+                            }
+                            if (clean === "12") {
+                                return { success: false, feedback: "המספר 12 נכון! אך שכחתם להוסיף את יחידת המידה המתאימה (מ'). אנא כתבו אותה." };
+                            }
+                            return { success: false };
+                        }
+                    },
+                    {
+                        question: "ב. חשבו את היקף המפרש כולו (כתבו כולל יחידות מידה):",
+                        subInfo: "רמז קריטי: השתמשו קודם במשפט פיתגורס כדי למצוא את אורך היתר, ואז חברו את שלוש הצלעות.",
+                        hint: "לפי משפט פיתגורס: היתר בריבוע שווה ל- (9 בריבוע) + (12 בריבוע) = 81 + 144 = 225. היתר הוא 15. כעת חברו את הצלעות.",
+                        inputType: "text",
+                        placeholder: "למשל: 24 מ'",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '');
+                            if (clean === "36מ" || clean === "36מ'" || clean === "36מטר" || clean === "36מטרים") {
+                                return { success: true };
+                            }
+                            if (clean === "36") {
+                                return { success: false, feedback: "ההיקף 36 נכון! אך שכחתם להוסיף את יחידת המידה המתאימה (מ'). אנא כתבו אותה." };
+                            }
+                            return { success: false };
+                        }
+                    },
+                    {
+                        question: "ג. בעל הסירה רוצה לתפור סרט קישוט מיוחד מסביב לכל היקף המפרש. מחיר מטר אחד של סרט הוא 15 ש\"ח.",
+                        subInfo: "מה תהיה העלות הכספית הכוללת של סרט הקישוט? (כתבו כולל יחידות מידה):",
+                        hint: "רמז: הכפילו את היקף המפרש שמצאתם (36 מטרים) במחיר למטר (15 ש\"ח).",
+                        inputType: "text",
+                        placeholder: "למשל: 300 ש\"ח",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '').replace(/"/g, '״');
+                            const cleanStandard = val.trim().replace(/\s+/g, '').replace(/״/g, '"');
+                            const isCorrectUnit = clean.includes("ש״ח") || clean.includes("שח") || clean.includes("שקלים") || clean.includes("שקל") || cleanStandard.includes("ש\"ח");
+                            const has540 = clean.includes("540");
+                            
+                            if (has540 && isCorrectUnit) {
+                                return { success: true };
+                            }
+                            if (clean === "540") {
+                                return { success: false, feedback: "הסכום 540 ש\"ח נכון! אך שכחתם להוסיף את יחידת המידה (ש\"ח). אנא כתבו אותה." };
+                            }
+                            return { success: false };
+                        },
+                        isFinal: true
+                    }
+                ],
+                renderVisual: (container) => {
+                    container.innerHTML = `
+                        <div class="flex flex-col items-center justify-center p-4 bg-gray-800/40 rounded-xl border border-gray-700">
+                            <!-- SVG Drawing of Right Triangle Boat Sail - Centered and Clean -->
+                            <svg class="w-48 h-48 drop-shadow-lg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Triangle -->
+                                <polygon points="25,10 25,80 85,80" fill="rgba(59, 130, 246, 0.2)" stroke="#3b82f6" stroke-width="2.5" />
+                                <!-- Right Angle Indicator -->
+                                <rect x="25" y="74" width="6" height="6" fill="none" stroke="#3b82f6" stroke-width="1.5" />
+                                <circle cx="28" cy="77" r="1.5" fill="#3b82f6" />
+                                
+                                <!-- Vertical side label (9m) -->
+                                <text x="13" y="48" fill="#e5e7eb" font-family="'Assistant'" font-size="7.5" font-weight="bold" text-anchor="middle">9 מ'</text>
+                                
+                                <!-- Horizontal side label -->
+                                <text x="55" y="90" fill="#e5e7eb" font-family="'Assistant'" font-size="7.5" font-weight="bold" text-anchor="middle">ניצב ב'</text>
+                                
+                                <!-- Area label inside - Mathematically Centered in Centroid of Triangle -->
+                                <text x="45" y="60" fill="#60a5fa" font-family="'Assistant'" font-size="8" font-weight="extrabold" text-anchor="middle">שטח = 54 מ"ר</text>
+                            </svg>
+                        </div>
+                    `;
+                }
+            },
+            {
+                id: "pie",
+                title: "דיאגרמת עיגול (אוהדים)",
+                icon: "🥧",
+                story: "<strong>סיפור:</strong> במרוץ מכוניות בינלאומי גדול נספרו 480,000 צופים שהגיעו מ-4 מדינות שונות. שמות המדינות והאחוזים שלהן מוצגים בטבלה שלפניכם:",
+                steps: [
+                    {
+                        question: "א. מהו אחוז הצופים שהגיעו מאנגליה?",
+                        hint: "רמז: סך כל אחוזי ההתפלגות בדיאגרמת עיגול שלמה הוא 100%. חברו את שאר האחוזים (40% + 20% + 25%) והחסירו מ-100%.",
+                        inputType: "number",
+                        validate: (val) => Number(val) === 15
+                    },
+                    {
+                        question: "ב. כמה צופים בסך הכל הגיעו מברזיל (שמהווים 40% מהקהל)?",
+                        hint: "רמז: חשבו כמה הם 40% מתוך 480,000 צופים סך הכל (הכפילו 480,000 ב-40 וחלקו ב-100).",
+                        inputType: "number",
+                        validate: (val) => Number(val) === 192000
+                    },
+                    {
+                        question: "ג. מה ההסתברות שצופה שנבחר באקראי מגיע מאנגליה או מצרפת?",
+                        subInfo: "שימו לב: כתבו את התשובה כשבר פשוט במבנה של מונה ומכנה (עם לוכסן /). לדוגמה: 5/100",
+                        hint: "רמז: אנגליה מהווה 15% וצרפת מהווה 20%. יחד הן מהוות 35% מהקהל. כתבו זאת כשבר פשוט מתוך 100 (למשל: 35/100) או בצורתו המצומצמת (7/20).",
+                        inputType: "text",
+                        placeholder: "למשל: 25/100",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '');
+                            if (clean === "35/100" || clean === "7/20") {
+                                return { success: true };
+                            }
+                            if (clean === "0.35" || clean === "35%" || clean === "35") {
+                                return { success: false, feedback: "הערך המספרי נכון! אך אנא רשמו את התשובה במבנה של שבר פשוט (מונה ומכנה עם /), למשל: 35/100." };
+                            }
+                            return { success: false };
+                        }
+                    },
+                    {
+                        question: "ד. באחד מהעיתונים נכתב: \"רוב הצופים במרוץ הגיעו מברזיל או מצרפת\" - האם מה שנכתב בעיתון הוא נכון?",
+                        subInfo: "חשבו את האחוז המשותף של ברזיל וצרפת, והחליטו האם הוא מהווה רוב (מעל 50%).",
+                        hint: "רמז: ברזיל (40%) ועוד צרפת (20%) מהוות יחד 60% מהקהל. מכיוון שזהו חלק הגדול מחצי, המשפט בעיתון נכון לחלוטין.",
+                        inputType: "radio",
+                        options: [
+                            "כן, כי הם מהווים יחד 60% מהקהל (מעל חצי)",
+                            "לא, כי ברזיל לבדה מהווה רק 40% מהקהל",
+                            "לא, כי צרפת וברזיל יחד הן פחות מחצי מהצופים"
+                        ],
+                        validate: (val) => val === "כן, כי הם מהווים יחד 60% מהקהל (מעל חצי)"
+                    },
+                    {
+                        question: "ה. בשנה הבאה הגיעו לתחרות צופים לפי אותה התפלגות אחוזים. הגיעו 75,000 אוהדים מאנגליה. האם מספר הצופים הכולל בשנה זו היה גבוה יותר, נמוך יותר או זהה לשנה הקודמת?",
+                        subInfo: "חשבו את הקהל הכולל החדש על סמך הנתון שאנגליה (15%) היא 75,000 צופים, והשוו לקהל של השנה הקודמת (480,000).",
+                        hint: "רמז: אם 15% מהקהל שווה ל-75,000, הקהל הכולל בשנה זו הוא 500,000 צופים (75,000 כפול 100 חלקי 15). 500,000 הוא מספר גבוה יותר מ-480,000 של השנה הקודמת.",
+                        inputType: "radio",
+                        options: [
+                            "גבוה יותר",
+                            "נמוך יותר",
+                            "זהה לשנה הקודמת"
+                        ],
+                        validate: (val) => val === "גבוה יותר",
+                        isFinal: true
+                    }
+                ],
+                renderVisual: (container) => {
+                    container.innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center p-4 bg-gray-800/40 rounded-xl border border-gray-700">
+                            <div>
+                                <canvas id="pie-chart" class="w-full max-h-44"></canvas>
+                            </div>
+                            <div class="overflow-x-auto rounded-lg border border-gray-700">
+                                <table class="w-full text-center border-collapse text-xs md:text-sm">
+                                    <thead>
+                                        <tr class="bg-gray-800 text-blue-400 font-bold">
+                                            <th class="p-2 border-b border-gray-700">מדינה</th>
+                                            <th class="p-2 border-b border-gray-700">אחוז מהקהל</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="bg-gray-900 text-gray-200 border-b border-gray-800">
+                                            <td class="p-2 font-bold border-l border-gray-800">ברזיל</td>
+                                            <td class="p-2">40%</td>
+                                        </tr>
+                                        <tr class="bg-gray-900 text-gray-200 border-b border-gray-800">
+                                            <td class="p-2 font-bold border-l border-gray-800">צרפת</td>
+                                            <td class="p-2">20%</td>
+                                        </tr>
+                                        <tr class="bg-gray-900 text-gray-200 border-b border-gray-800">
+                                            <td class="p-2 font-bold border-l border-gray-800">ארגנטינה</td>
+                                            <td class="p-2">25%</td>
+                                        </tr>
+                                        <tr class="bg-gray-900 text-gray-200">
+                                            <td class="p-2 font-bold border-l border-gray-800">אנגליה</td>
+                                            <td class="p-2 text-blue-400 font-bold">?</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        const ctx = document.getElementById('pie-chart').getContext('2d');
+                        new Chart(ctx, {
+                            type: 'pie',
+                            data: {
+                                labels: ['ברזיל', 'צרפת', 'ארגנטינה', 'אנגליה'],
+                                datasets: [{
+                                    data: [40, 20, 25, 15],
+                                    backgroundColor: [
+                                        '#10b981', // Brazil green
+                                        '#3b82f6', // France blue
+                                        '#06b6d4', // Argentina cyan
+                                        '#f59e0b'  // England gold/orange
+                                    ],
+                                    borderWidth: 2,
+                                    borderColor: '#1f2937'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'right',
+                                        labels: { color: '#e5e7eb', font: { family: 'Assistant' } }
+                                    }
+                                }
+                            }
+                        });
+                    }, 50);
+                }
+            },
+            {
+                id: "func",
+                title: "פונקציות (מכון כושר)",
+                icon: "📈",
+                story: "<strong>סיפור:</strong> יונתן מעוניין להירשם למכון כושר ובודק שתי הצעות מחיר שונות לחודש:<br>💰 <strong>מכון 'הפיטנס':</strong> תשלום קבוע של 240 ש\"ח לחודש (ללא הגבלת אימונים).<br>🏋️ <strong>מכון 'הכוח':</strong> 60 ש\"ח דמי רישום חד-פעמיים + 10 ש\"ח לכל אימון שמגיעים אליו.",
+                steps: [
+                    {
+                        question: "א. מהי פונקציית המחיר המתאימה למכון 'הכוח'?",
+                        subInfo: "כאשר x מייצג את מספר האימונים ו-y מייצג את המחיר הכולל.",
+                        hint: "רמז: יש תשלום קבוע של 60 שקלים, ועוד תשלום משתנה של 10 שקלים כפול מספר האימונים (x). חברו ביניהם.",
+                        inputType: "select",
+                        options: ["", "y = 240", "y = 10x + 60", "y = 60x + 10"],
+                        validate: (val) => val === "y = 10x + 60"
+                    },
+                    {
+                        question: "ב. כמה ישלם יונתן למכון 'הפיטנס' עבור 21 אימונים? (כתבו כולל יחידות מידה):",
+                        subInfo: "שימו לב היטב לתנאי המחיר של מכון 'הפיטנס'.",
+                        hint: "רמז: מכון 'הפיטנס' מציע מנוי חודשי קבוע. האם מספר האימונים (21) משפיע על העלות הסופית במכון זה?",
+                        inputType: "text",
+                        placeholder: "למשל: 150 ש\"ח",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '').replace(/"/g, '״');
+                            const cleanStandard = val.trim().replace(/\s+/g, '').replace(/״/g, '"');
+                            const isCorrectUnit = clean.includes("ש״ח") || clean.includes("שח") || clean.includes("שקלים") || clean.includes("שקל") || cleanStandard.includes("ש\"ח");
+                            const has240 = clean.includes("240");
+                            
+                            if (has240 && isCorrectUnit) {
+                                return { success: true };
+                            }
+                            if (clean === "240") {
+                                return { success: false, feedback: "הסכום 240 ש\"ח נכון! אך שכחתם להוסיף את יחידת המידה (ש\"ח). אנא כתבו אותה." };
+                            }
+                            return { success: false };
+                        }
+                    },
+                    {
+                        question: "ג. כמה אימונים ביצע יונתן, אם שילם למכון 'הכוח' 300 ש\"ח? (כתבו כולל יחידות מידה):",
+                        subInfo: "פתרו את המשוואה המתאימה עבור מחיר סופי של 300 ש\"ח.",
+                        hint: "רמז: הציבו 300 במקום y בפונקציה של מכון 'הכוח' ופתרו את המשוואה: 10x + 60 = 300. החסירו 60 משני האגפים וחלקו ב-10.",
+                        inputType: "text",
+                        placeholder: "למשל: 15 אימונים",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '');
+                            const isCorrectUnit = clean.includes("אימונים") || clean.includes("אימון");
+                            const has24 = clean.includes("24");
+                            
+                            if (has24 && isCorrectUnit) {
+                                return { success: true };
+                            }
+                            if (clean === "24") {
+                                return { success: false, feedback: "המספר 24 נכון! אך שכחתם להוסיף את יחידת המידה (אימונים). אנא כתבו אותה." };
+                            }
+                            return { success: false };
+                        }
+                    },
+                    {
+                        question: "ד. עבור כמה אימונים בחודש המחיר בשני המכונים יהיה זהה לחלוטין? (כתבו כולל יחידות מידה):",
+                        subInfo: "פתרו את המשוואה בצורה אלגברית במחברת שלכם והשוו בין שתי ההצעות.",
+                        hint: "רמז: השוו בין שתי הפונקציות ופתרו את המשוואה: 10x + 60 = 240.",
+                        inputType: "text",
+                        placeholder: "למשל: 15 אימונים",
+                        validate: (val) => {
+                            const clean = val.trim().replace(/\s+/g, '');
+                            const isCorrectUnit = clean.includes("אימונים") || clean.includes("אימון");
+                            const has18 = clean.includes("18");
+                            
+                            if (has18 && isCorrectUnit) {
+                                return { success: true };
+                            }
+                            if (clean === "18") {
+                                return { success: false, feedback: "המספר 18 נכון! אך שכחתם להוסיף את יחידת המידה (אימונים). אנא כתבו אותה." };
+                            }
+                            return { success: false };
+                        },
+                        isFinal: true
+                    }
+                ],
+                renderVisual: (container) => {
+                    const showFormulas = state.subStep > 0;
+                    const labelFitness = showFormulas ? "מכון 'הפיטנס' (y = 240)" : "מכון 'הפיטנס'";
+                    const labelKoach = showFormulas ? "מכון 'הכוח' (y = 10x + 60)" : "מכון 'הכוח'";
+
+                    container.innerHTML = `
+                        <div class="p-4 bg-gray-800/40 rounded-xl border border-gray-700">
+                            <canvas id="func-chart" class="w-full max-h-56 bg-gray-800/80 p-3 rounded-xl border border-gray-700"></canvas>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        const ctx = document.getElementById('func-chart').getContext('2d');
+                        
+                        // Generate data points
+                        const xValues = [];
+                        const yFitness = [];
+                        const yKoach = [];
+                        for(let x=0; x<=25; x+=5) {
+                            xValues.push(x);
+                            yFitness.push(240);
+                            yKoach.push(10 * x + 60);
+                        }
+
+                        new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: xValues,
+                                datasets: [
+                                    {
+                                        label: labelFitness,
+                                        borderColor: '#ef4444',
+                                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                        data: yFitness,
+                                        borderWidth: 2,
+                                        pointRadius: 3
+                                    },
+                                    {
+                                        label: labelKoach,
+                                        borderColor: '#10b981',
+                                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                        data: yKoach,
+                                        borderWidth: 2,
+                                        pointRadius: 3
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        labels: { color: '#e5e7eb', font: { family: 'Assistant' } }
+                                    }
+                                },
+                                scales: {
+                                    y: {
+                                        title: { display: true, text: 'מחיר בש"ח', color: '#9ca3af' },
+                                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                        ticks: { color: '#9ca3af' }
+                                    },
+                                    x: {
+                                        title: { display: true, text: 'מספר אימונים (x)', color: '#9ca3af' },
+                                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                        ticks: { color: '#9ca3af' }
+                                    }
+                                }
+                            }
+                        });
+                    }, 50);
+                }
+            }
+        ];
+
+        // Init App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            startTimer();
+            renderMenu();
+            updateProgress();
+        });
+
+        // Timer implementation
+        function startTimer() {
+            state.startTime = Date.now();
+            state.timerInterval = setInterval(() => {
+                const elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+                const mins = Math.floor(elapsedSeconds / 60);
+                const secs = elapsedSeconds % 60;
+                document.getElementById('timer-display').innerText = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Render main topic selector
+        function renderMenu() {
+            const container = document.getElementById('topics-list');
+            container.innerHTML = '';
+            
+            topics.forEach((t) => {
+                const isCompleted = state.completed.includes(t.id);
+                
+                const btn = document.createElement('button');
+                btn.className = `w-full p-4 rounded-xl flex items-center justify-between transition-all duration-300 text-right ${
+                    isCompleted 
+                    ? 'bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 cursor-not-allowed opacity-80' 
+                    : 'bg-gray-800 hover:bg-gray-700/80 border border-gray-700 text-white hover:border-blue-500/50 hover:translate-x-[-4px] active:scale-[0.99] shadow-lg'
+                }`;
+                btn.disabled = isCompleted;
+                btn.onclick = () => selectTopic(t.id);
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${t.icon}</span>
+                        <div>
+                            <span class="font-bold block">${t.title}</span>
+                            <span class="text-xs text-gray-400">${isCompleted ? 'משימה הושלמה!' : 'לחצו כדי להתחיל במשימה'}</span>
+                        </div>
+                    </div>
+                    <div>
+                        ${isCompleted 
+                            ? '<span class="flex items-center gap-1 text-emerald-400 font-bold text-sm bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20"><i data-lucide="check-circle" class="w-4 h-4"></i> בוצע</span>' 
+                            : '<i data-lucide="play" class="w-5 h-5 text-blue-400"></i>'
+                        }
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function selectTopic(topicId) {
+            state.currentTopic = topics.find(t => t.id === topicId);
+            state.subStep = 0;
+            
+            document.getElementById('menu-view').classList.add('hidden');
+            document.getElementById('task-view').classList.remove('hidden');
+            
+            loadStep();
+        }
+
+        function backToMenu() {
+            state.currentTopic = null;
+            state.subStep = 0;
+            
+            document.getElementById('task-view').classList.add('hidden');
+            document.getElementById('menu-view').classList.remove('hidden');
+            
+            renderMenu();
+        }
+
+        function loadStep() {
+            const topic = state.currentTopic;
+            const step = topic.steps[state.subStep];
+
+            // Set Title & Story
+            document.getElementById('task-title').innerHTML = `${topic.icon} ${topic.title}`;
+            document.getElementById('task-story').innerHTML = topic.story;
+
+            // Render visual if first step, or keep it updated
+            const visualContainer = document.getElementById('task-visualization');
+            topic.renderVisual(visualContainer);
+
+            // Setup Question info
+            document.getElementById('question-header').innerHTML = step.question;
+            const subInfoBox = document.getElementById('question-sub-info');
+            if (step.subInfo) {
+                subInfoBox.innerHTML = step.subInfo;
+                subInfoBox.classList.remove('hidden');
+            } else {
+                subInfoBox.classList.add('hidden');
+            }
+
+            // Generate Input UI based on type
+            const inputContainer = document.getElementById('answer-input-container');
+            inputContainer.innerHTML = '';
+
+            if (step.inputType === 'number' || step.inputType === 'text') {
+                const input = document.createElement('input');
+                input.type = step.inputType;
+                input.id = 'answer-input';
+                if(step.stepAttr && step.inputType === 'number') input.setAttribute('step', step.stepAttr);
+                input.placeholder = step.placeholder || "הקלידו תשובה...";
+                input.className = "w-full bg-gray-950 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white text-right font-medium focus:ring-2 focus:ring-blue-500/20 outline-none transition duration-200";
+                
+                // Trigger action on Enter press
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') checkAnswer();
+                });
+
+                inputContainer.appendChild(input);
+                setTimeout(() => input.focus(), 150);
+
+            } else if (step.inputType === 'select') {
+                const select = document.createElement('select');
+                select.id = 'answer-input';
+                select.className = "w-full bg-gray-950 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white text-right font-medium focus:ring-2 focus:ring-blue-500/20 outline-none transition duration-200 cursor-pointer";
+                
+                step.options.forEach(opt => {
+                    const o = document.createElement('option');
+                    o.value = opt;
+                    o.text = opt || "-- בחרו תשובה --";
+                    o.className = "bg-gray-900 text-white";
+                    select.appendChild(o);
+                });
+
+                inputContainer.appendChild(select);
+
+            } else if (step.inputType === 'radio') {
+                const radioGroup = document.createElement('div');
+                radioGroup.className = "space-y-2.5";
+                
+                step.options.forEach((opt, idx) => {
+                    const div = document.createElement('div');
+                    div.className = "relative";
+                    
+                    div.innerHTML = `
+                        <input type="radio" name="answer-radio" id="opt-${idx}" value="${opt}" class="custom-radio hidden peer" />
+                        <label for="opt-${idx}" class="flex items-center gap-3 p-3.5 bg-gray-950 hover:bg-gray-900 border border-gray-700 peer-checked:border-blue-500 rounded-xl cursor-pointer text-sm md:text-base font-medium text-gray-200 transition duration-200 select-none">
+                            <span class="w-4 h-4 rounded-full border border-gray-500 flex items-center justify-center peer-checked:bg-blue-500">
+                                <span class="w-2 h-2 rounded-full bg-white opacity-0 transition-opacity duration-200"></span>
+                            </span>
+                            ${opt}
+                        </label>
+                    `;
+                    radioGroup.appendChild(div);
+                });
+                
+                inputContainer.appendChild(radioGroup);
+
+                // Add styling trigger for customized radio buttons
+                const inputs = radioGroup.querySelectorAll('input');
+                inputs.forEach(inp => {
+                    inp.addEventListener('change', () => {
+                        radioGroup.querySelectorAll('label').forEach(lbl => {
+                            lbl.classList.remove('border-blue-500', 'bg-blue-500/10');
+                            lbl.querySelector('span > span').classList.add('opacity-0');
+                        });
+                        if (inp.checked) {
+                            const lbl = inp.nextElementSibling;
+                            lbl.classList.add('border-blue-500', 'bg-blue-500/10');
+                            lbl.querySelector('span > span').classList.remove('opacity-0');
+                        }
+                    });
+                });
+            }
+
+            // Hide Feedback
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+            feedbackBox.className = "hidden mt-4 p-3 rounded-lg text-sm transition-all duration-300";
+
+            // Reset action button text
+            const actionBtn = document.getElementById('action-button');
+            actionBtn.innerHTML = `<span>בדיקת תשובה</span> <i data-lucide="chevron-left" class="w-5 h-5"></i>`;
+            actionBtn.onclick = checkAnswer;
+            
+            lucide.createIcons();
+        }
+
+        let badAttempts = 0; // Track incorrect answers to show the hint dynamically
+
+        function checkAnswer() {
+            const step = state.currentTopic.steps[state.subStep];
+            let userVal = "";
+
+            if (step.inputType === 'radio') {
+                const selected = document.querySelector('input[name="answer-radio"]:checked');
+                userVal = selected ? selected.value : "";
+            } else {
+                userVal = document.getElementById('answer-input').value.trim();
+            }
+
+            if (!userVal) {
+                showFeedback("נא להזין או לבחור תשובה לפני הבדיקה.", "warn");
+                return;
+            }
+
+            const validationResult = step.validate(userVal);
+            let isCorrect = false;
+            let customFeedback = "";
+
+            if (validationResult && typeof validationResult === 'object') {
+                isCorrect = validationResult.success;
+                customFeedback = validationResult.feedback;
+            } else {
+                isCorrect = !!validationResult;
+            }
+
+            if (isCorrect) {
+                badAttempts = 0; // Reset
+                showFeedback("מצוין! תשובה נכונה מאוד. 🎉", "success");
+                
+                // Freeze Input
+                disableInputs();
+
+                // Swap Button to Next/Finish
+                const actionBtn = document.getElementById('action-button');
+                if (step.isFinal) {
+                    actionBtn.innerHTML = `<span>סיום משימה וקבלת ניקוד</span> <i data-lucide="award" class="w-5 h-5 text-yellow-300"></i>`;
+                    actionBtn.onclick = finishTopic;
+                } else {
+                    actionBtn.innerHTML = `<span>המשיכו לשלב הבא</span> <i data-lucide="arrow-left" class="w-5 h-5"></i>`;
+                    actionBtn.onclick = nextSubStep;
+                }
+                lucide.createIcons();
+            } else {
+                badAttempts++;
+                let errMsg = customFeedback || "לא מדויק, נסו שוב.";
+                
+                // Append hint if attempts exceed threshold or if we want to show it alongside custom feedback
+                if (badAttempts >= 1) {
+                    errMsg += `<br><span class="block mt-1 font-semibold text-yellow-300">${step.hint}</span>`;
+                }
+                showFeedback(errMsg, "error");
+            }
+        }
+
+        function disableInputs() {
+            const textInput = document.getElementById('answer-input');
+            if (textInput) textInput.disabled = true;
+            
+            const radios = document.querySelectorAll('input[name="answer-radio"]');
+            radios.forEach(r => r.disabled = true);
+        }
+
+        function nextSubStep() {
+            state.subStep++;
+            loadStep();
+        }
+
+        function finishTopic() {
+            state.score += 20;
+            state.completed.push(state.currentTopic.id);
+            
+            // Check victory condition
+            if (state.completed.length === 5) {
+                showVictory();
+            } else {
+                // Return to menu and notify
+                backToMenu();
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const pct = (state.completed.length / 5) * 100;
+            document.getElementById('progress-percent').innerText = `${pct}%`;
+            document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+            document.getElementById('score-display').innerText = state.score;
+        }
+
+        function showFeedback(text, type) {
+            const box = document.getElementById('feedback-box');
+            box.classList.remove('hidden');
+            box.innerHTML = text;
+
+            if (type === 'success') {
+                box.className = "mt-4 p-3 rounded-lg text-sm bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+            } else if (type === 'error') {
+                box.className = "mt-4 p-3 rounded-lg text-sm bg-rose-500/20 border border-rose-500/40 text-rose-300";
+            } else {
+                box.className = "mt-4 p-3 rounded-lg text-sm bg-amber-500/20 border border-amber-500/40 text-amber-300";
+            }
+        }
+
+        function showVictory() {
+            clearInterval(state.timerInterval);
+            
+            document.getElementById('task-view').classList.add('hidden');
+            document.getElementById('menu-view').classList.add('hidden');
+            document.getElementById('victory-view').classList.remove('hidden');
+            
+            // Update stats
+            updateProgress();
+            
+            const elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+            const mins = Math.floor(elapsedSeconds / 60);
+            const secs = elapsedSeconds % 60;
+            
+            document.getElementById('final-time').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('final-score').innerText = `${state.score} נקודות`;
+
+            // Fire epic confetti balloons effect!
+            const duration = 5 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                const particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        function resetGame() {
+            state = {
+                score: 0,
+                completed: [],
+                currentTopic: null,
+                subStep: 0,
+                startTime: Date.now(),
+                timerInterval: null
+            };
+            
+            document.getElementById('victory-view').classList.add('hidden');
+            document.getElementById('menu-view').classList.remove('hidden');
+            
+            startTimer();
+            renderMenu();
+            updateProgress();
+        }
+    </script>
+</body>
+</html>
